@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PROF-PSY — Концептуальный прототип</title>
+    <!-- Подключаем внешний CSS-файл -->
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/qsort.css">
+</head>
+<body>
+<header>
+    <div class="logo">PROF-PSY</div>
+    <div class="muted">Концептуальный прототип</div>
+</header>
+<div class="layout">
+    <aside>
+        <nav>
+            <button class="active" data-go="home">Главная</button>
+            <button data-go="tests">Оценка</button>
+            <button data-go="profile">Профиль</button>
+            <button data-go="supervision">Супервизия</button>
+            <button data-go="supervisor">Кабинет супервизора</button>
+        </nav>
+    </aside>
+    <main class="content">
+        <!-- Главная -->
+        <section class="screen active" id="home">
+            <h1>Добрый день, Анна</h1>
+            <p class="muted">Ваш профессиональный профиль</p>
+            <div class="grid">
+                <div class="card">
+                    <span class="pill">● Стабильное состояние</span>
+                    <div class="big">82%</div>
+                    <p class="muted">общая оценка по доступным показателям</p>
+                    <p>Эмпатия <b style="float:right">91%</b></p>
+                    <div class="bar"><div class="fill green" style="width:91%"></div></div>
+                    <p>Коммуникация <b style="float:right">86%</b></p>
+                    <div class="bar"><div class="fill green" style="width:86%"></div></div>
+                    <p>Стрессоустойчивость <b style="float:right">68%</b></p>
+                    <div class="bar"><div class="fill yellow" style="width:68%"></div></div>
+                </div>
+                <div class="card">
+                    <h3>Ближайшая супервизия</h3>
+                    <p class="muted">Кейс №024</p>
+                    <button class="primary" data-go="supervision">Открыть</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Экран Оценка (Тесты) -->
+        <section class="screen" id="tests">
+            <h1>Оценка</h1>
+            
+            <!-- Список тестов -->
+            <div id="tests-list-view">
+                <p class="muted">Выберите направление оценки.</p>
+                <div class="grid">
+                    <div class="card">
+                        <h3>SWOT-анализ (Метафорические карты)</h3>
+                        <p class="muted">Оценка личностных и профессиональных ресурсов по К. Крюгеру</p>
+                        <p>≈ 15 минут</p>
+                        <button class="primary" onclick="startSwotTest()">Начать тест</button>
+                    </div>
+                    <div class="card">
+                        <h3>Эмпатия (В.В. Бойко)</h3>
+                        <p class="muted">Диагностика уровня эмпатии</p>
+                        <p>≈ 10 минут</p>
+                        <button class="primary" id="empathy-launch" type="button">Начать тест</button>
+                    </div>
+                    <div class="card">
+                        <h3>Q-сортировка</h3>
+                        <p class="muted">Диагностика тенденций поведения человека в группе</p>
+                        <p>60 утверждений · ≈ 15 минут</p>
+                        <button class="primary" id="qsort-launch" type="button">Начать тест</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Форма прохождения SWOT-теста -->
+            <div class="card" id="swot-interactive-view" hidden>
+                <p class="muted" id="swot-progress"></p>
+                <h2 id="swot-step-title" tabindex="-1"></h2>
+                <p class="muted" id="swot-card-note">Карточки, выбранные для других тем, скрыты в карусели.</p>
+                <div id="swot-gallery" role="region" aria-label="Карусель метафорических карт">
+                    <p class="muted">Пролистайте карты и выберите ту, которая ассоциируется у вас с этой темой.</p>
+                    <div class="swot-carousel">
+                        <div id="swot-track" class="swot-track"></div>
+                        <button class="swot-arrow swot-arrow-prev" type="button" aria-label="Предыдущая карточка">‹</button>
+                        <button class="swot-arrow swot-arrow-next" type="button" aria-label="Следующая карточка">›</button>
+                    </div>
+                    <button class="primary" id="swot-pick" type="button">Выбрать карточку</button>
+                    <button class="swot-secondary" id="swot-skip-card" type="button">Пропустить карточку</button>
+                </div>
+                <form id="swot-answers" hidden>
+                    <figure class="swot-selected" hidden>
+                        <img id="swot-selected-card" alt="Выбранная метафорическая карточка">
+                    </figure>
+                    <div id="swot-step-questions"></div>
+                    <button class="primary" id="swot-next" type="submit"></button>
+                </form>
+                <div id="swot-review" hidden>
+                    <p class="muted">Проверьте выбранные карточки и ответы. Откройте любую тему, чтобы дополнить или изменить её.</p>
+                    <div class="swot-review-topics" id="swot-review-topics"></div>
+                    <button class="primary" id="swot-finish" type="button">Завершить тест</button>
+                </div>
+                <div class="swot-navigation">
+                    <button class="swot-secondary" id="swot-back" type="button" hidden>← Назад</button>
+                    <button class="swot-secondary" id="swot-return-review" type="button" hidden>К обзору ответов</button>
+                </div>
+                <button class="primary" id="swot-done" type="button" hidden>К списку тестов</button>
+            </div>
+            <div id="qsort-view" hidden>
+                <div id="qsort-app"></div>
+                <button class="primary" id="qsort-return" type="button">К списку тестов</button>
+            </div>
+            <div class="card" id="empathy-view" hidden>
+                <h2>Эмпатия (В.В. Бойко)</h2>
+                <form id="empathy-form">
+                    <fieldset>
+                        <legend id="empathy-step-title" tabindex="-1"></legend>
+                        <p id="empathy-question"></p>
+                        <div class="empathy-options">
+                            <label><input type="radio" name="answer" value="1" required> Да</label>
+                            <label><input type="radio" name="answer" value="0"> Нет</label>
+                        </div>
+                    </fieldset>
+                    <button class="primary" id="empathy-next" type="submit">Следующий вопрос</button>
+                </form>
+                <section id="empathy-results" hidden>
+                    <h3 id="empathy-results-title" tabindex="-1">Результаты</h3>
+                    <ul id="empathy-scores"></ul>
+                    <p id="empathy-total"></p>
+                    <button class="primary" id="empathy-return" type="button">К списку тестов</button>
+                </section>
+            </div>
+        </section>
+
+        <!-- Остальные экраны -->
+        <section class="screen" id="profile">
+            <h1>Профессиональный профиль</h1>
+            <p class="muted">Динамика профессионально значимых показателей.</p>
+            <p>
+                <label for="profile-gender">Пол</label>
+                <select id="profile-gender">
+                    <option value="F">Женский</option>
+                    <option value="M">Мужской</option>
+                </select>
+            </p>
+            <div class="grid">
+                <div class="card">
+                    <h3>Эмпатия</h3>
+                    <div class="big">91%</div>
+                </div>
+                <div class="card">
+                    <h3>Рефлексия</h3>
+                    <div class="big">78%</div>
+                </div>
+                <div class="card">
+                    <h3>Коммуникация</h3>
+                    <div class="big">86%</div>
+                </div>
+                <div class="card">
+                    <h3>Стрессоустойчивость</h3>
+                    <div class="big">68%</div>
+                </div>
+            </div>
+            <div class="card" style="margin-top:18px">
+                <h3>Зона внимания</h3>
+                <p>Эмоциональная нагрузка — рекомендуется обсудить на ближайшей супервизии.</p>
+            </div>
+        </section>
+
+        <section class="screen" id="supervision">
+            <h1>Супервизия</h1>
+            <div class="card">
+                <h3>Кейс №024 <span class="pill" style="background:#fef3c7;color:#92400e">В работе</span></h3>
+                <p class="muted">Работа с эмоционально сложным случаем</p>
+                <p>Специалист описывает профессиональную ситуацию, вопросы и собственные гипотезы.</p>
+                <button class="primary" type="button">Открыть кейс</button>
+            </div>
+        </section>
+
+        <section class="screen" id="supervisor">
+            <h1>Кабинет супервизора</h1>
+            <div class="grid">
+                <div class="card">
+                    <p class="muted">Активные специалисты</p>
+                    <div class="big">12</div>
+                </div>
+                <div class="card">
+                    <p class="muted">Новые кейсы</p>
+                    <div class="big">4</div>
+                </div>
+                <div class="card">
+                    <p class="muted">Ожидают ответа</p>
+                    <div class="big">2</div>
+                </div>
+            </div>
+            <div class="card" style="margin-top:18px">
+                <h3>Специалисты</h3>
+                <p>Анна Петрова — 82%</p>
+                <p>Ирина Соколова — 76%</p>
+                <p>Мария Волкова — 89%</p>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- Подключаем скрипты перед закрывающим тегом body -->
+<script src="js/swot-data.js"></script>
+<script src="js/qsort-data.js"></script>
+<script src="js/qsort.js"></script>
+<script src="js/main.js"></script>
+<script src="js/empathy-data.js"></script>
+<script src="js/empathy.js"></script>
+</body>
+</html>

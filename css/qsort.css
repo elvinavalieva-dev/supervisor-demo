@@ -1,0 +1,343 @@
+
+/* =========================================
+   PROF-PSY — Q-SORT
+   Отдельное оформление теста
+========================================= */
+
+#qsort-app {
+    --q-primary: #347968;
+    --q-primary-dark: #285f53;
+    --q-light: #edf5f1;
+    --q-bg: #f7faf8;
+    --q-text: #25352f;
+    --q-muted: #788780;
+    --q-border: #e2eae5;
+
+    color: var(--q-text);
+    font-family: Arial, sans-serif;
+    width: 100%;
+}
+
+#qsort-app * {
+    box-sizing: border-box;
+}
+
+#qsort-app .qsort-start,
+#qsort-app .qsort-test,
+#qsort-app .qsort-results {
+    max-width: 850px;
+    margin: 20px auto;
+    padding: 35px;
+    background: #fff;
+    border: 1px solid var(--q-border);
+    border-radius: 22px;
+    box-shadow: 0 8px 30px rgba(40, 75, 58, 0.06);
+}
+
+/* Заголовки */
+
+#qsort-app h2 {
+    color: var(--q-text);
+    font-size: 27px;
+    line-height: 1.4;
+    margin-top: 0;
+    margin-bottom: 18px;
+}
+
+#qsort-app h3 {
+    font-size: 20px;
+    margin-top: 28px;
+    margin-bottom: 18px;
+}
+
+#qsort-app p {
+    line-height: 1.7;
+    color: var(--q-muted);
+}
+
+/* Стартовый экран */
+
+#qsort-app .qsort-start {
+    text-align: center;
+    padding: 55px 40px;
+}
+
+#qsort-app .qsort-start h2 {
+    font-size: 30px;
+}
+
+#qsort-app .qsort-start p {
+    max-width: 650px;
+    margin: 15px auto;
+    font-size: 16px;
+}
+
+/* Общий стиль кнопок */
+
+#qsort-app button {
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* Кнопка начала теста */
+
+#qsort-app #qsort-start-btn {
+    background: var(--q-primary);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 16px 35px;
+    margin-top: 25px;
+    min-width: 210px;
+}
+
+#qsort-app #qsort-start-btn:hover {
+    background: var(--q-primary-dark);
+    transform: translateY(-2px);
+}
+
+/* Прогресс */
+
+#qsort-app .qsort-progress {
+    margin-bottom: 35px;
+}
+
+#qsort-app .qsort-progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: var(--q-primary);
+}
+
+#qsort-app .qsort-progress-track {
+    height: 9px;
+    background: #e9efeb;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+#qsort-app .qsort-progress-fill {
+    height: 100%;
+    background: var(--q-primary);
+    border-radius: 20px;
+    transition: width 0.3s ease;
+}
+
+/* Блок утверждения */
+
+#qsort-app .qsort-question {
+    background: var(--q-bg);
+    border: 1px solid var(--q-border);
+    border-radius: 16px;
+    padding: 30px;
+    margin-bottom: 28px;
+    text-align: center;
+}
+
+#qsort-app .qsort-question h2 {
+    font-size: 24px;
+    margin: 0;
+}
+
+#qsort-app .qsort-question p {
+    font-size: 14px;
+    margin-bottom: 0;
+}
+
+/* Варианты ответов */
+
+#qsort-app .qsort-options {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin: 25px 0 35px;
+}
+
+#qsort-app .qsort-option {
+    width: 100%;
+    min-height: 65px;
+    padding: 18px 24px;
+    border: 2px solid var(--q-border);
+    border-radius: 14px;
+    background: #fff;
+    color: var(--q-text);
+    font-size: 17px;
+    text-align: center;
+}
+
+#qsort-app .qsort-option:hover {
+    border-color: var(--q-primary);
+    background: var(--q-light);
+}
+
+#qsort-app .qsort-option.selected {
+    background: var(--q-light);
+    color: var(--q-primary-dark);
+    border: 2px solid var(--q-primary);
+    font-weight: 700;
+}
+
+/* Навигация */
+
+#qsort-app .qsort-navigation,
+#qsort-app .qsort-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+#qsort-app #qsort-back,
+#qsort-app #qsort-next,
+#qsort-app #qsort-new-test,
+#qsort-app #qsort-export {
+    min-height: 52px;
+    padding: 13px 25px;
+    border-radius: 12px;
+}
+
+#qsort-app #qsort-back {
+    background: #fff;
+    border: 1px solid var(--q-border);
+    color: var(--q-text);
+}
+
+#qsort-app #qsort-next,
+#qsort-app #qsort-new-test {
+    background: var(--q-primary);
+    color: white;
+    border: none;
+}
+
+#qsort-app #qsort-export {
+    background: var(--q-light);
+    color: var(--q-primary-dark);
+    border: 1px solid var(--q-border);
+}
+
+#qsort-app button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+#qsort-app .qsort-warning {
+    color: #b45309;
+    font-size: 14px;
+    margin-top: 15px;
+}
+
+/* Результаты */
+
+#qsort-app .qsort-results h2 {
+    margin-bottom: 12px;
+}
+
+#qsort-app .qsort-results-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+#qsort-app .qsort-result-item {
+    background: var(--q-bg);
+    border: 1px solid var(--q-border);
+    border-radius: 14px;
+    padding: 20px;
+}
+
+#qsort-app .qsort-result-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 12px;
+}
+
+#qsort-app .qsort-result-heading strong {
+    font-size: 16px;
+}
+
+#qsort-app .qsort-result-heading span {
+    color: var(--q-primary);
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+#qsort-app .qsort-result-track {
+    height: 10px;
+    background: #e3ebe5;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+#qsort-app .qsort-result-fill {
+    height: 100%;
+    background: var(--q-primary);
+    border-radius: 20px;
+}
+
+#qsort-app .qsort-result-item p {
+    font-size: 13px;
+    margin-bottom: 0;
+}
+
+/* Заключение */
+
+#qsort-app .qsort-conclusion {
+    background: var(--q-bg);
+    border-left: 4px solid var(--q-primary);
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-bottom: 20px;
+}
+
+#qsort-app .qsort-conclusion p {
+    color: var(--q-text);
+    font-size: 15px;
+    margin: 8px 0;
+}
+
+#qsort-app .qsort-disclaimer {
+    background: #f5f5f2;
+    border-radius: 12px;
+    padding: 18px;
+    color: var(--q-muted);
+    font-size: 13px;
+    line-height: 1.7;
+    margin-top: 25px;
+}
+
+/* Адаптация для телефона */
+
+@media (max-width: 600px) {
+    #qsort-app .qsort-start,
+    #qsort-app .qsort-test,
+    #qsort-app .qsort-results {
+        padding: 22px 16px;
+        margin: 10px auto;
+    }
+
+    #qsort-app h2 {
+        font-size: 22px;
+    }
+
+    #qsort-app .qsort-question {
+        padding: 22px 15px;
+    }
+
+    #qsort-app .qsort-navigation,
+    #qsort-app .qsort-actions {
+        flex-direction: column;
+    }
+
+    #qsort-app .qsort-navigation button,
+    #qsort-app .qsort-actions button {
+        width: 100%;
+    }
+}
