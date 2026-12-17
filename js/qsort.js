@@ -20,39 +20,45 @@
     let answers = {};
     let currentQuestion = 0;
     let container = null;
+    let updateAssessmentStage = () => {};
 
     // ----------------------------------------
     // СОХРАНЕНИЕ ТЕКУЩЕГО ПРОХОЖДЕНИЯ
     // ----------------------------------------
 
-    function saveProgress() {
-        localStorage.setItem(PROGRESS_KEY, JSON.stringify({
-            answers,
-            currentQuestion
-        }));
+    function saveProgress(stage = 'running') {
+        try {
+            localStorage.setItem(PROGRESS_KEY, JSON.stringify({
+                answers, currentQuestion, stage, savedAt: Date.now()
+            }));
+        } catch (error) {
+            console.error("Не удалось сохранить черновик:", error);
+        }
     }
 
-    function loadProgress() {
-        try {
-            const saved = localStorage.getItem(PROGRESS_KEY);
+    function getDraft() {
+        const saved = readAssessmentDraft(PROGRESS_KEY);
+        const allowed = new Set(DATA.options.map(option => option.value));
+        const valid = Object.fromEntries(DATA.questions
+            .filter(question => allowed.has(saved?.answers?.[question.id]))
+            .map(question => [question.id, saved.answers[question.id]]));
+        if (!saved?.savedAt && Object.keys(valid).length === 0) return null;
+        const firstMissing = DATA.questions.findIndex(question => !valid[question.id]);
+        const lastReachable = firstMissing === -1 ? DATA.questions.length - 1 : firstMissing;
+        const savedIndex = Number.isInteger(saved.currentQuestion) ? saved.currentQuestion : 0;
+        return {
+            answers: valid,
+            currentQuestion: Math.max(0, Math.min(savedIndex, lastReachable)),
+            stage: firstMissing === -1 && (!saved.stage || saved.stage === 'review') ? 'review' : 'running',
+            savedAt: saved.savedAt
+        };
+    }
 
-            if (saved) {
-                const parsed = JSON.parse(saved);
-
-                if (
-                    parsed.answers &&
-                    typeof parsed.answers === "object"
-                ) {
-                    answers = parsed.answers;
-                    currentQuestion = Math.min(
-                        Math.max(0, parsed.currentQuestion || 0),
-                        DATA.questions.length - 1
-                    );
-                }
-            }
-        } catch (error) {
-            console.error("Ошибка загрузки прохождения:", error);
-        }
+    function discardProgress() {
+        localStorage.removeItem(PROGRESS_KEY);
+        answers = {};
+        currentQuestion = 0;
+        container?.replaceChildren();
     }
 
     // ----------------------------------------
@@ -213,6 +219,7 @@
     // ----------------------------------------
 
     function showStart() {
+        updateAssessmentStage('intro');
         container.innerHTML = `
             <section class="qsort-start">
                 <h2>${DATA.title}</h2>
@@ -232,13 +239,8 @@
 
         container.querySelector("#qsort-start-btn")
             .addEventListener("click", () => {
-                if (Object.keys(answers).length === 60) {
-                    currentQuestion = 0;
-                    showResults(saveResult(calculateResults()));
-                    return;
-                }
-
-                renderQuestion();
+                if (allAnswered()) showReview();
+                else renderQuestion();
             });
     }
 
@@ -247,8 +249,11 @@
     // ----------------------------------------
 
     function renderQuestion() {
+        updateAssessmentStage('running');
+        saveProgress();
         const question = DATA.questions[currentQuestion];
         const selected = answers[question.id] || "";
+        const complete = allAnswered();
 
         const progress = Math.round(
             (Object.keys(answers).length / 60) * 100
@@ -274,7 +279,7 @@
                 </div>
 
                 <div class="qsort-question">
-                    <h2>${question.text}</h2>
+                    <h2 tabindex="-1">${question.text}</h2>
                     <p>Выберите один вариант ответа</p>
                 </div>
 
@@ -314,14 +319,14 @@
                     >
                         ${
                             currentQuestion === 59
-                                ? "Завершить тест"
+                                ? "Проверить ответы"
                                 : "Следующий вопрос"
                         }
                     </button>
 
                 </div>
 
-                <p class="qsort-warning" id="qsort-warning"></p>
+                ${complete && currentQuestion < 59 ? '<button type="button" class="swot-secondary assessment-review-return" id="qsort-review-return">К обзору ответов</button>' : ''}
 
             </section>
         `;
@@ -331,7 +336,6 @@
                 button.addEventListener("click", () => {
                     answers[question.id] = button.dataset.value;
 
-                    saveProgress();
                     renderQuestion();
                 });
             });
@@ -340,7 +344,6 @@
             .addEventListener("click", () => {
                 if (currentQuestion > 0) {
                     currentQuestion--;
-                    saveProgress();
                     renderQuestion();
                 }
             });
@@ -351,38 +354,43 @@
 
                 if (currentQuestion < 59) {
                     currentQuestion++;
-                    saveProgress();
                     renderQuestion();
                 } else {
-                    finishTest();
+                    showReview();
                 }
             });
+        container.querySelector("#qsort-review-return")?.addEventListener("click", showReview);
+        container.querySelector(".qsort-question h2").focus();
     }
 
     // ----------------------------------------
     // ЗАВЕРШЕНИЕ ТЕСТА
     // ----------------------------------------
 
-    function finishTest() {
-        const unanswered = DATA.questions.filter(
-            question => !answers[question.id]
-        );
+    function allAnswered() {
+        return DATA.questions.every(question => Boolean(answers[question.id]));
+    }
 
-        if (unanswered.length > 0) {
-            const warning = container.querySelector("#qsort-warning");
-
-            if (warning) {
-                warning.textContent =
-                    "Вы ответили не на все утверждения.";
-            }
-
+    function showReview() {
+        if (!allAnswered()) {
+            currentQuestion = DATA.questions.findIndex(question => !answers[question.id]);
+            renderQuestion();
             return;
         }
+        updateAssessmentStage('running');
+        saveProgress('review');
+        const labels = Object.fromEntries(DATA.options.map(option => [option.value, option.label]));
+        renderAssessmentReview(container, DATA.questions.map(question => ({
+            question: question.text,
+            answer: labels[answers[question.id]]
+        })), index => {
+            currentQuestion = index;
+            renderQuestion();
+        }, finishTest);
+    }
 
-        const results = calculateResults();
-        const completedResult = saveResult(results);
-
-        showResults(completedResult);
+    function finishTest() {
+        if (allAnswered()) showResults(saveResult(calculateResults()));
     }
 
     // ----------------------------------------
@@ -390,6 +398,7 @@
     // ----------------------------------------
 
     function showResults(result) {
+        updateAssessmentStage('results');
         const results = result.results;
 
         container.innerHTML = `
@@ -470,7 +479,7 @@
                     </button>
 
                     <button type="button" id="qsort-export">
-                        Скачать результаты
+                        Скачать результаты (PDF)
                     </button>
                 </div>
 
@@ -481,44 +490,45 @@
             .addEventListener("click", () => {
                 answers = {};
                 currentQuestion = 0;
-                saveProgress();
                 showStart();
             });
 
         container.querySelector("#qsort-export")
-            .addEventListener("click", () => {
-                exportResult(result);
+            .addEventListener("click", event => {
+                AssessmentPdf.run(event.currentTarget, () => exportResult(result));
             });
     }
 
     // ----------------------------------------
-    // ВЫГРУЗКА РЕЗУЛЬТАТОВ В JSON
+    // ВЫГРУЗКА РЕЗУЛЬТАТОВ В PDF
     // ----------------------------------------
 
     function exportResult(result) {
-        const blob = new Blob(
-            [JSON.stringify(result, null, 2)],
-            { type: "application/json;charset=utf-8" }
-        );
-
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-
-        link.href = url;
-        link.download = "qsort-results.json";
-
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-
-        URL.revokeObjectURL(url);
+        const content = [
+            { text: "Показатели шести тенденций", style: "section" },
+            ...DATA.scales.map(({ id, name }) => {
+                const { score, yesOwn, noOpposite, doubts } = result.results[id];
+                return {
+                    stack: [
+                        { text: `${name} — ${score} из 20`, bold: true },
+                        { text: `Да по своей шкале — ${yesOwn}. Нет по противоположной — ${noOpposite}. Сомневаюсь — ${doubts}.`, style: "detail" }
+                    ]
+                };
+            }),
+            { text: "Сопоставление противоположных тенденций", style: "section" },
+            ...result.conclusion.map(text => ({ text, margin: [0, 0, 0, 8] })),
+            { text: "Ответы «Сомневаюсь»", style: "section" },
+            ...result.doubtsConclusion.map(text => ({ text, margin: [0, 0, 0, 8] })),
+            { text: "Результаты отражают ответы участника по данной методике и не являются диагнозом.", style: "detail" }
+        ];
+        return AssessmentPdf.download("Результаты Q-сортировки", result.date, content, "qsort-results.pdf");
     }
 
     // ----------------------------------------
     // ЗАПУСК ТЕСТА
     // ----------------------------------------
 
-    function init(containerId = "qsort-app") {
+    function init(containerId = "qsort-app", onStageChange = () => {}, draft) {
         container = document.getElementById(containerId);
 
         if (!container) {
@@ -528,13 +538,13 @@
             return;
         }
 
-        loadProgress();
-
-        if (Object.keys(answers).length === 60) {
-            showStart();
-        } else {
-            showStart();
-        }
+        updateAssessmentStage = onStageChange;
+        const saved = draft || getDraft();
+        answers = saved?.answers ?? {};
+        currentQuestion = saved?.currentQuestion ?? 0;
+        if (!draft) showStart();
+        else if (draft.stage === 'review') showReview();
+        else renderQuestion();
     }
 
     // ----------------------------------------
@@ -543,6 +553,8 @@
 
     window.QSORT = {
         init,
+        getDraft,
+        discardProgress,
 
         calculateResults,
 

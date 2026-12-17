@@ -10,17 +10,23 @@
 </head>
 <body>
 <header>
-    <div class="logo">PROF-PSY</div>
-    <div class="muted">Концептуальный прототип</div>
+    <div class="account-switch" role="group" aria-label="Роль в демонстрации">
+        <button type="button" data-account="student" aria-pressed="true">Студент</button>
+        <button type="button" data-account="supervisor" aria-pressed="false">Супервизор</button>
+    </div>
 </header>
 <div class="layout">
-    <aside>
-        <nav>
+    <aside id="student-navigation">
+        <nav aria-label="Меню студента">
             <button class="active" data-go="home">Главная</button>
             <button data-go="tests">Оценка</button>
             <button data-go="profile">Профиль</button>
             <button data-go="supervision">Супервизия</button>
-            <button data-go="supervisor">Кабинет супервизора</button>
+        </nav>
+    </aside>
+    <aside id="supervisor-navigation" hidden>
+        <nav aria-label="Меню супервизора">
+            <button type="button" data-go="supervisor">Кабинет супервизора</button>
         </nav>
     </aside>
     <main class="content">
@@ -50,7 +56,26 @@
 
         <!-- Экран Оценка (Тесты) -->
         <section class="screen" id="tests">
-            <h1>Оценка</h1>
+            <div class="assessment-heading">
+                <h1>Оценка</h1>
+                <button class="assessment-exit" id="assessment-exit" type="button" hidden>Досрочно завершить тест</button>
+            </div>
+            <dialog class="assessment-confirm" id="assessment-exit-confirm" aria-labelledby="assessment-exit-title">
+                <h2 id="assessment-exit-title">Вы уверены, что хотите досрочно завершить тест?</h2>
+                <p>Ответы и результаты текущего прохождения не сохранятся.</p>
+                <form method="dialog" class="swot-navigation">
+                    <button class="swot-secondary" value="continue" autofocus>Продолжить тест</button>
+                    <button class="assessment-exit" value="discard">Да, завершить</button>
+                </form>
+            </dialog>
+            <section class="card assessment-recovery" id="assessment-recovery" hidden>
+                <h2 tabindex="-1" id="assessment-recovery-title">В прошлый раз вы не завершили тест</h2>
+                <p id="assessment-recovery-test"></p>
+                <div class="swot-navigation">
+                    <button class="primary" id="assessment-resume" type="button">Продолжить тест</button>
+                    <button class="swot-secondary" id="assessment-reset" type="button">Сбросить все ответы и вернуться к тестам</button>
+                </div>
+            </section>
             
             <!-- Список тестов -->
             <div id="tests-list-view">
@@ -60,7 +85,7 @@
                         <h3>SWOT-анализ (Метафорические карты)</h3>
                         <p class="muted">Оценка личностных и профессиональных ресурсов по К. Крюгеру</p>
                         <p>≈ 15 минут</p>
-                        <button class="primary" onclick="startSwotTest()">Начать тест</button>
+                        <button class="primary" id="swot-launch" type="button">Начать тест</button>
                     </div>
                     <div class="card">
                         <h3>Эмпатия (В.В. Бойко)</h3>
@@ -71,36 +96,45 @@
                     <div class="card">
                         <h3>Q-сортировка</h3>
                         <p class="muted">Диагностика тенденций поведения человека в группе</p>
-                        <p>60 утверждений · ≈ 15 минут</p>
+                        <p>≈ 15 минут</p>
                         <button class="primary" id="qsort-launch" type="button">Начать тест</button>
                     </div>
                 </div>
             </div>
 
             <!-- Форма прохождения SWOT-теста -->
+            <div id="swot-intro" hidden>
+                <section class="qsort-start">
+                    <h2>SWOT-анализ с метафорическими картами</h2>
+                    <p>В этом тесте вы рассмотрите свои сильные и слабые стороны, возможности и ограничения. Для каждой из четырёх тем выберите карточку, которая у вас с ней ассоциируется, и ответьте на вопросы.</p>
+                    <p><strong>Вы не сможете использовать одну и ту же карточку для разных тем.</strong></p>
+                    <p>Пожалуйста, постарайтесь ответить на все вопросы. Перед завершением вы сможете проверить и дополнить ответы.</p>
+                    <button class="assessment-start-btn" id="swot-start-btn" type="button">Начать тест</button>
+                </section>
+            </div>
             <div class="card" id="swot-interactive-view" hidden>
                 <p class="muted" id="swot-progress"></p>
+                <p class="swot-card-task" id="swot-card-task" hidden>Выберите карточку, которая лучше всего отражает для вас тему ниже.</p>
                 <h2 id="swot-step-title" tabindex="-1"></h2>
-                <p class="muted" id="swot-card-note">Карточки, выбранные для других тем, скрыты в карусели.</p>
-                <div id="swot-gallery" role="region" aria-label="Карусель метафорических карт">
-                    <p class="muted">Пролистайте карты и выберите ту, которая ассоциируется у вас с этой темой.</p>
+                <div id="swot-gallery" role="region" aria-label="Карусель метафорических карт" aria-describedby="swot-card-task">
                     <div class="swot-carousel">
                         <div id="swot-track" class="swot-track"></div>
                         <button class="swot-arrow swot-arrow-prev" type="button" aria-label="Предыдущая карточка">‹</button>
                         <button class="swot-arrow swot-arrow-next" type="button" aria-label="Следующая карточка">›</button>
                     </div>
                     <button class="primary" id="swot-pick" type="button">Выбрать карточку</button>
-                    <button class="swot-secondary" id="swot-skip-card" type="button">Пропустить карточку</button>
+                    <button class="swot-secondary" id="swot-keep-card" type="button" hidden>Оставить прежнюю карточку</button>
                 </div>
                 <form id="swot-answers" hidden>
                     <figure class="swot-selected" hidden>
                         <img id="swot-selected-card" alt="Выбранная метафорическая карточка">
                     </figure>
+                    <p class="swot-answer-guide">Рассмотрите выбранную карточку. Что в ней откликнулось вам и как это связано с темой? Опирайтесь на свои ассоциации и опыт, когда отвечаете на вопросы.</p>
                     <div id="swot-step-questions"></div>
                     <button class="primary" id="swot-next" type="submit"></button>
                 </form>
                 <div id="swot-review" hidden>
-                    <p class="muted">Проверьте выбранные карточки и ответы. Откройте любую тему, чтобы дополнить или изменить её.</p>
+                    <p class="muted" id="swot-review-guide">Проверьте выбранные карточки и ответы. Откройте любую тему, чтобы дополнить или изменить её.</p>
                     <div class="swot-review-topics" id="swot-review-topics"></div>
                     <button class="primary" id="swot-finish" type="button">Завершить тест</button>
                 </div>
@@ -108,32 +142,67 @@
                     <button class="swot-secondary" id="swot-back" type="button" hidden>← Назад</button>
                     <button class="swot-secondary" id="swot-return-review" type="button" hidden>К обзору ответов</button>
                 </div>
+                <button class="primary" id="swot-export" type="button" hidden>Скачать результаты (PDF)</button>
                 <button class="primary" id="swot-done" type="button" hidden>К списку тестов</button>
+                <dialog class="swot-confirm" id="swot-confirm" aria-labelledby="swot-confirm-title">
+                    <h3 id="swot-confirm-title">У вас остались вопросы без ответа</h3>
+                    <p>Вы уверены, что хотите завершить тест?</p>
+                    <form method="dialog" class="swot-navigation">
+                        <button class="swot-secondary" id="swot-resume" value="resume" autofocus>Вернуться к заполнению</button>
+                        <button class="primary" value="finish">Да, завершить</button>
+                    </form>
+                </dialog>
             </div>
             <div id="qsort-view" hidden>
                 <div id="qsort-app"></div>
-                <button class="primary" id="qsort-return" type="button">К списку тестов</button>
             </div>
-            <div class="card" id="empathy-view" hidden>
-                <h2>Эмпатия (В.В. Бойко)</h2>
-                <form id="empathy-form">
-                    <fieldset>
-                        <legend id="empathy-step-title" tabindex="-1"></legend>
-                        <p id="empathy-question"></p>
-                        <div class="empathy-options">
-                            <label><input type="radio" name="answer" value="1" required> Да</label>
-                            <label><input type="radio" name="answer" value="0"> Нет</label>
+            <div id="empathy-view" hidden>
+                <section class="qsort-start" id="empathy-intro">
+                    <h2>Эмпатия (В.В. Бойко)</h2>
+                    <p>Прочитайте каждое утверждение и выберите «Да» или «Нет».</p>
+                    <p id="empathy-instruction"></p>
+                    <button id="empathy-start-btn" type="button">Начать тест</button>
+                </section>
+                <section class="qsort-test" id="empathy-test" hidden>
+                    <div class="qsort-progress">
+                        <div class="qsort-progress-info">
+                            <span id="empathy-step-title"></span>
+                            <span id="empathy-percent"></span>
                         </div>
-                    </fieldset>
-                    <button class="primary" id="empathy-next" type="submit">Следующий вопрос</button>
-                </form>
-                <section id="empathy-results" hidden>
-                    <h3 id="empathy-results-title" tabindex="-1">Результаты</h3>
-                    <ul id="empathy-scores"></ul>
-                    <p id="empathy-total"></p>
-                    <button class="primary" id="empathy-return" type="button">К списку тестов</button>
+                        <div class="qsort-progress-track" id="empathy-progress" role="progressbar"
+                            aria-label="Прогресс теста" aria-valuenow="0">
+                            <div class="qsort-progress-fill" id="empathy-progress-fill"></div>
+                        </div>
+                    </div>
+                    <div class="qsort-question">
+                        <h2 id="empathy-question" tabindex="-1"></h2>
+                        <p>Выберите один вариант ответа</p>
+                    </div>
+                    <div class="qsort-options" role="group" aria-label="Варианты ответа">
+                        <button class="qsort-option" type="button" value="1" aria-pressed="false">Да</button>
+                        <button class="qsort-option" type="button" value="0" aria-pressed="false">Нет</button>
+                    </div>
+                    <div class="qsort-navigation">
+                        <button id="empathy-back" type="button">Назад</button>
+                        <button id="empathy-next" type="button">Следующий вопрос</button>
+                    </div>
+                    <button class="swot-secondary assessment-review-return" id="empathy-review-return" type="button" hidden>К обзору ответов</button>
+                </section>
+                <div id="empathy-review" hidden></div>
+                <section class="qsort-results" id="empathy-results" hidden>
+                    <h2 id="empathy-results-title" tabindex="-1">Результаты теста Бойко</h2>
+                    <p id="empathy-date"></p>
+                    <h3>Показатели шести шкал</h3>
+                    <div class="qsort-results-list" id="empathy-scores"></div>
+                    <h3 id="empathy-total-title">Общая эмпатия</h3>
+                    <div id="empathy-total"></div>
+                    <div class="qsort-actions">
+                        <button id="empathy-new-test" type="button">Пройти повторно</button>
+                        <button id="empathy-export" type="button">Скачать результаты (PDF)</button>
+                    </div>
                 </section>
             </div>
+            <button class="primary" id="assessment-intro-return" type="button" hidden>К списку тестов</button>
         </section>
 
         <!-- Остальные экраны -->
@@ -197,22 +266,41 @@
                     <div class="big">2</div>
                 </div>
             </div>
-            <div class="card" style="margin-top:18px">
-                <h3>Специалисты</h3>
-                <p>Анна Петрова — 82%</p>
-                <p>Ирина Соколова — 76%</p>
-                <p>Мария Волкова — 89%</p>
-            </div>
+            <section class="card supervisor-report" aria-labelledby="supervisor-report-title">
+                <div class="supervisor-report-header">
+                    <div>
+                        <h2 id="supervisor-report-title">Сводка результатов</h2>
+                        <p class="muted">Демонстрационные данные</p>
+                    </div>
+                    <div class="supervisor-filter">
+                        <label for="supervisor-specialist">Специалист</label>
+                        <select id="supervisor-specialist"></select>
+                    </div>
+                </div>
+                <p class="supervisor-report-summary" id="supervisor-report-summary" aria-live="polite"></p>
+                <table class="supervisor-scores" aria-labelledby="supervisor-report-title">
+                    <thead>
+                        <tr>
+                            <th scope="col">Шкала</th>
+                            <th scope="col">Балл</th>
+                        </tr>
+                    </thead>
+                    <tbody id="supervisor-empathy-scores"></tbody>
+                    <tbody id="supervisor-qsort-scores"></tbody>
+                </table>
+            </section>
         </section>
     </main>
 </div>
 
 <!-- Подключаем скрипты перед закрывающим тегом body -->
 <script src="js/swot-data.js"></script>
+<script src="js/assessment-pdf.js"></script>
 <script src="js/qsort-data.js"></script>
 <script src="js/qsort.js"></script>
 <script src="js/main.js"></script>
 <script src="js/empathy-data.js"></script>
 <script src="js/empathy.js"></script>
+<script src="js/supervisor.js"></script>
 </body>
 </html>

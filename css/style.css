@@ -1,7 +1,26 @@
 * { box-sizing: border-box; }
 body { margin: 0; font-family: Arial, sans-serif; background: #f8fafc; color: #111827; }
-header { height: 72px; background: #fff; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: space-between; padding: 0 5vw; position: sticky; top: 0; }
-.logo { font-weight: 800; font-size: 22px; }
+header { height: 72px; background: #fff; border-bottom: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: flex-end; padding: 0 5vw; position: sticky; top: 0; z-index: 4; }
+.account-switch {
+    display: flex;
+    padding: 3px;
+    gap: 2px;
+    border: 1px solid #dfe7e3;
+    border-radius: 12px;
+    background: #f3f7f5;
+}
+.account-switch button {
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #35534a;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.account-switch button[aria-pressed="true"] { background: #285f53; color: #fff; }
 .layout { display: flex; max-width: 1400px; margin: auto; min-height: calc(100vh - 72px); }
 aside { width: 220px; background: #fff; border-right: 1px solid #e5e7eb; padding: 25px 18px; }
 nav button { display: block; width: 100%; padding: 12px; border: 1px solid #e5e7eb; background: #fff; border-radius: 10px; text-align: left; margin: 7px 0; cursor: pointer; }
@@ -27,7 +46,21 @@ button.primary { background: #111827; color: #fff; border: 0; border-radius: 10p
     background: linear-gradient(160deg, #f8fafc, #e8eff4);
     padding: 16px 8px 20px;
 }
-#swot-gallery p { margin: 0 0 12px; }
+.swot-card-task {
+    margin: 0 0 12px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+.swot-card-theme {
+    margin: 0 0 16px;
+    padding: 14px 18px;
+    border-left: 4px solid #347968;
+    border-radius: 0 12px 12px 0;
+    background: #edf5f1;
+    color: #204e42;
+    font-size: clamp(24px, 4vw, 36px);
+    line-height: 1.2;
+}
 .swot-enter { animation: swot-enter 350ms ease-out both; }
 @keyframes swot-enter {
     from { opacity: 0; transform: translateY(10px); }
@@ -92,7 +125,7 @@ button.primary { background: #111827; color: #fff; border: 0; border-radius: 10p
     cursor: pointer;
 }
 .swot-secondary:hover { background: #f1f5f9; }
-#swot-skip-card { margin: 12px 0 0 4px; }
+#swot-keep-card { margin: 12px 0 0 4px; }
 .swot-navigation {
     display: flex;
     flex-wrap: wrap;
@@ -110,6 +143,82 @@ button.primary { background: #111827; color: #fff; border: 0; border-radius: 10p
 .swot-review-topic img { display: block; max-width: 100%; max-height: 110px; }
 .swot-review-topic dt { font-weight: 600; }
 .swot-review-topic dd { margin: 4px 0 12px; white-space: pre-wrap; }
+.swot-incomplete-topic { border-color: #ef9a9a; }
+.swot-missing-answer {
+    padding: 6px 10px;
+    border-left: 3px solid #dc2626;
+    border-radius: 4px;
+    background: #fef2f2;
+    color: #991b1b;
+}
+.swot-answer-guide {
+    margin: 0 0 20px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: #edf5f1;
+    line-height: 1.5;
+}
+.assessment-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-bottom: 18px;
+}
+.assessment-heading h1 { margin-bottom: 0; }
+.assessment-recovery h2 { margin-top: 0; }
+.assessment-review ol { padding-left: 26px; }
+.assessment-review li { padding: 12px 0; border-bottom: 1px solid #e2eae5; }
+.assessment-review-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+}
+.assessment-review-item p { margin: 0; }
+.assessment-review-item strong { color: #285f53; }
+.assessment-review-return { margin-top: 16px; }
+.assessment-exit {
+    min-height: 42px;
+    padding: 8px 14px;
+    border: 1px solid #efb4b4;
+    border-radius: 10px;
+    background: #fff;
+    color: #991b1b;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.assessment-heading .assessment-exit { margin-left: auto; }
+.assessment-exit:hover { background: #fef2f2; }
+.assessment-exit.is-complete { border-color: #cbd5e1; color: #111827; }
+.assessment-exit.is-complete:hover { background: #f1f5f9; }
+.assessment-confirm,
+.swot-confirm {
+    width: min(460px, calc(100% - 32px));
+    padding: 22px;
+    border: 1px solid #ef9a9a;
+    border-radius: 14px;
+    color: #111827;
+}
+.assessment-confirm h2 { margin-top: 0; }
+.swot-confirm h3 { margin-top: 0; color: #991b1b; }
+.assessment-confirm::backdrop,
+.swot-confirm::backdrop { background: #0f172a70; }
+#swot-export { margin-right: 8px; }
+.swot-print-report { display: none; }
+@media print {
+    body.swot-printing { background: #fff; }
+    body.swot-printing > :not(.swot-print-report) { display: none !important; }
+    body.swot-printing .swot-print-report { display: block; }
+    .swot-print-report .swot-review-topics { display: block; }
+    .swot-print-report .swot-review-topic { margin: 0 0 12px; padding: 10px 12px; }
+    .swot-print-report .swot-review-topic h3 { break-after: avoid; }
+    .swot-print-report .swot-review-topic dt { break-after: avoid; }
+    .swot-print-report img { max-height: 140px; }
+}
 .swot-selected { margin: 0 auto 24px; width: fit-content; }
 .swot-selected img {
     display: block;
@@ -141,23 +250,59 @@ button.primary { background: #111827; color: #fff; border: 0; border-radius: 10p
     resize: vertical;
 }
 
-#empathy-form fieldset {
-    min-width: 0;
-    margin: 0 0 16px;
-    padding: 0;
-    border: 0;
-}
-.empathy-options { display: flex; flex-wrap: wrap; gap: 12px; }
-.empathy-options label {
+.supervisor-report { margin-top: 18px; }
+.supervisor-report-header {
     display: flex;
-    align-items: center;
-    gap: 6px;
-    min-height: 44px;
-    padding: 8px 14px;
-    border: 1px solid #cbd5e1;
-    border-radius: 10px;
-    cursor: pointer;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
 }
+.supervisor-report-header h2 { margin: 0 0 6px; }
+.supervisor-report-header p { margin: 0; font-size: 14px; }
+.supervisor-filter {
+    display: grid;
+    gap: 5px;
+    max-width: 100%;
+}
+.supervisor-filter label { font-size: 14px; font-weight: 600; }
+.supervisor-filter select {
+    min-height: 42px;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    color: #111827;
+    font: inherit;
+}
+.supervisor-report-summary {
+    margin: 18px 0;
+    padding: 12px 14px;
+    border-left: 3px solid #347968;
+    border-radius: 0 8px 8px 0;
+    background: #f0f7f4;
+    line-height: 1.5;
+}
+.supervisor-scores { width: 100%; border-collapse: collapse; text-align: left; }
+.supervisor-scores th, .supervisor-scores td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e5e7eb;
+}
+.supervisor-scores thead { color: #6b7280; font-size: 14px; }
+.supervisor-scores thead th:last-child, .supervisor-scores td {
+    text-align: right;
+    white-space: nowrap;
+}
+.supervisor-scores tbody th[scope="row"] { font-weight: 400; }
+.supervisor-score-group { background: #edf5f1; color: #204e42; }
+.supervisor-score-group time {
+    display: inline-block;
+    margin-left: 8px;
+    color: #486258;
+    font-size: 13px;
+    font-weight: 400;
+}
+.supervisor-score-total td, .supervisor-scores .supervisor-score-total th[scope="row"] { font-weight: 700; }
 
 @media(max-width: 800px) { aside { width: 170px; } .content { padding: 20px; } }
 @media (max-width: 650px) {
